@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhotoScore AI — Rate & Improve Your Photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-dark:    #0d1117;
+      --bg-card:    rgba(255,255,255,0.05);
+      --bg-card2:   rgba(255,255,255,0.08);
+      --border:     rgba(255,255,255,0.10);
+      --border2:    rgba(255,255,255,0.18);
+      --accent:     #7c3aed;
+      --accent2:    #a855f7;
+      --accent3:    #c084fc;
+      --text-main:  #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft:  #cbd5e1;
+      --gold:       #fbbf24;
+      --green:      #22c55e;
+      --blue:       #3b82f6;
+      --orange:     #f97316;
+      --red:        #ef4444;
+      --radius:     16px;
+      --radius-sm:  10px;
+      --shadow:     0 25px 60px rgba(0,0,0,0.5);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== BACKGROUND ===== */
+    .bg-gradient {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 0%, rgba(124,58,237,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(168,85,247,0.15) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(99,102,241,0.08) 0%, transparent 60%),
+        #0d1117;
+    }
+
+    /* ===== LAYOUT ===== */
+    .app-wrap { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 40px 20px 80px; }
+
+    /* ===== HEADER ===== */
+    .header { text-align: center; margin-bottom: 48px; }
+    .header-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 100px; padding: 6px 16px; font-size: 12px;
+      color: var(--accent3); font-weight: 600; letter-spacing: 0.04em;
+      text-transform: uppercase; margin-bottom: 20px;
+    }
+    .header h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 900; line-height: 1.1;
+      background: linear-gradient(135deg, #e2d9f3 0%, #a855f7 50%, #7c3aed 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 14px;
+    }
+    .header p { font-size: 1.05rem; color: var(--text-muted); max-width: 520px; margin: 0 auto; line-height: 1.7; }
+
+    /* ===== UPLOAD ZONE ===== */
+    .upload-section { margin-bottom: 32px; }
+
+    .drop-zone {
+      border: 2px dashed var(--border2);
+      border-radius: var(--radius);
+      padding: 52px 24px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .drop-zone::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--accent2);
+      background: rgba(124,58,237,0.08);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(124,58,237,0.2);
+    }
+
+    .drop-icon {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(168,85,247,0.2));
+      border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 28px; margin-bottom: 16px;
+      border: 1px solid rgba(124,58,237,0.3);
+    }
+    .drop-zone h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+    .drop-zone p  { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 24px; }
+
+    .upload-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 22px; border-radius: 10px; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; border: none; transition: all 0.25s ease;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,58,237,0.5); }
+    .btn-outline {
+      background: var(--bg-card2); color: var(--text-main);
+      border: 1px solid var(--border2);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.12); border-color: var(--accent3); }
+    .btn:active { transform: scale(0.97); }
+
+    /* ===== PREVIEW ===== */
+    #preview-section { display: none; margin-bottom: 32px; }
+    .preview-card {
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .preview-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+    }
+    .preview-header span { font-weight: 600; font-size: 0.95rem; }
+    .btn-ghost {
+      background: none; border: 1px solid var(--border2); color: var(--text-muted);
+      padding: 6px 14px; border-radius: 8px; font-size: 0.82rem;
+    }
+    .btn-ghost:hover { color: var(--red); border-color: var(--red); background: rgba(239,68,68,0.08); }
+    .preview-img-wrap { position: relative; }
+    .preview-img-wrap img {
+      width: 100%; max-height: 500px; object-fit: contain;
+      display: block; background: #000;
+    }
+    .preview-actions { padding: 16px 20px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* ===== ANALYZE BTN ===== */
+    .btn-analyze {
+      flex: 1; padding: 16px 24px; font-size: 1rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #9333ea, var(--accent2));
+      background-size: 200% 200%; animation: gradientShift 3s ease infinite;
+      color: #fff; border-radius: var(--radius-sm);
+      box-shadow: 0 6px 30px rgba(124,58,237,0.4);
+    }
+    .btn-analyze:hover { box-shadow: 0 10px 40px rgba(124,58,237,0.6); transform: translateY(-3px); }
+    @keyframes gradientShift {
+      0%,100% { background-position: 0% 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+
+    /* ===== LOADING ===== */
+    #loading-section { display: none; text-align: center; padding: 60px 20px; }
+    .loader-ring {
+      width: 80px; height: 80px; margin: 0 auto 24px;
+      border: 4px solid rgba(124,58,237,0.2);
+      border-top-color: var(--accent2);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-steps { display: flex; flex-direction: column; gap: 8px; max-width: 260px; margin: 24px auto 0; }
+    .loader-step {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.88rem; color: var(--text-muted);
+      opacity: 0; transform: translateX(-10px);
+      transition: all 0.4s ease;
+    }
+    .loader-step.active { opacity: 1; transform: translateX(0); color: var(--accent3); }
+    .loader-step i { width: 18px; text-align: center; }
+
+    /* ===== RESULTS ===== */
+    #results-section { display: none; }
+
+    .results-header {
+      text-align: center; margin-bottom: 32px;
+      opacity: 0; animation: fadeUp 0.6s ease 0.1s forwards;
+    }
+    .results-header h2 { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+    .results-header p { font-size: 0.95rem; color: var(--text-muted); }
+
+    /* Score ring */
+    .score-ring-section {
+      display: flex; flex-direction: column; align-items: center;
+      margin-bottom: 40px;
+      opacity: 0; animation: fadeUp 0.6s ease 0.2s forwards;
+    }
+    .score-ring-wrap { position: relative; width: 200px; height: 200px; }
+    .score-ring-wrap svg { transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 14; }
+    .ring-fill {
+      fill: none; stroke-width: 14; stroke-linecap: round;
+      stroke-dasharray: 565.49; stroke-dashoffset: 565.49;
+      transition: stroke-dashoffset 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .ring-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .ring-score { font-size: 3rem; font-weight: 900; line-height: 1; }
+    .ring-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+    .ring-grade {
+      margin-top: 16px; font-size: 1.4rem; font-weight: 800;
+      padding: 4px 20px; border-radius: 100px;
+      border: 2px solid currentColor;
+    }
+    .ring-level { margin-top: 8px; font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+
+    /* Categories */
+    .categories-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin-bottom: 32px;
+      opacity: 0; animation: fadeUp 0.6s ease 0.35s forwards;
+    }
+    .cat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .cat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cat-title { display: flex; align-items: center; gap: 10px; }
+    .cat-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .cat-name { font-size: 0.9rem; font-weight: 700; }
+    .cat-sub  { font-size: 0.75rem; color: var(--text-muted); }
+    .cat-score-badge {
+      font-size: 1.2rem; font-weight: 800; min-width: 50px; text-align: right;
+    }
+    .progress-track {
+      height: 8px; background: rgba(255,255,255,0.08);
+      border-radius: 100px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 100px; width: 0;
+      transition: width 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* Feedback panels */
+    .feedback-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px; margin-bottom: 32px;
+    }
+
+    .feedback-panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px;
+      backdrop-filter: blur(12px);
+      opacity: 0;
+    }
+    .feedback-panel.strengths  { border-top: 3px solid var(--green); animation: fadeUp 0.6s ease 0.5s forwards; }
+    .feedback-panel.improvements { border-top: 3px solid var(--orange); animation: fadeUp 0.6s ease 0.65s forwards; }
+    .feedback-panel.tips       { border-top: 3px solid var(--blue); animation: fadeUp 0.6s ease 0.8s forwards; }
+
+    .panel-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.95rem; font-weight: 700; margin-bottom: 16px;
+    }
+    .panel-title i { font-size: 1.1rem; }
+    .panel-items { display: flex; flex-direction: column; gap: 12px; }
+    .panel-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.88rem; color: var(--text-soft); line-height: 1.55;
+    }
+    .panel-item-dot {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; margin-top: 1px;
+    }
+
+    /* Summary card */
+    .summary-card {
+      background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(168,85,247,0.08));
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: var(--radius); padding: 24px;
+      margin-bottom: 32px; position: relative; overflow: hidden;
+      opacity: 0; animation: fadeUp 0.6s ease 0.95s forwards;
+    }
+    .summary-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 0% 50%, rgba(124,58,237,0.1) 0%, transparent 70%);
+    }
+    .summary-card h3 {
+      font-size: 1rem; font-weight: 700; margin-bottom: 12px; color: var(--accent3);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .summary-card p { font-size: 0.92rem; color: var(--text-soft); line-height: 1.7; position: relative; }
+
+    /* Action buttons */
+    .result-actions {
+      display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+      opacity: 0; animation: fadeUp 0.6s ease 1.1s forwards;
+    }
+
+    /* ===== CAMERA MODAL ===== */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #1a1a2e; border: 1px solid var(--border2);
+      border-radius: var(--radius); width: 100%; max-width: 600px;
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { font-size: 1rem; font-weight: 700; }
+    .btn-close {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border2);
+      background: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .btn-close:hover { color: var(--red); border-color: var(--red); background: rgba(239,68,68,0.1); }
+    .modal-body { padding: 22px; }
+    #camera-video { width: 100%; border-radius: var(--radius-sm); display: block; background: #000; }
+    .modal-footer { padding: 18px 22px; border-top: 1px solid var(--border); display: flex; gap: 12px; justify-content: center; }
+
+    /* ===== ERROR TOAST ===== */
+    .toast {
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(100px);
+      z-index: 9999; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4);
+      color: #fca5a5; padding: 14px 24px; border-radius: 12px; font-size: 0.9rem;
+      max-width: 500px; text-align: center; backdrop-filter: blur(12px);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0d1117; }
+    ::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.4); border-radius: 100px; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .app-wrap { padding: 24px 16px 60px; }
+      .header { margin-bottom: 32px; }
+      .drop-zone { padding: 36px 16px; }
+      .upload-btns { flex-direction: column; align-items: center; }
+      .btn { width: 100%; justify-content: center; }
+      .categories-grid { grid-template-columns: 1fr; }
+      .feedback-grid { grid-template-columns: 1fr; }
+      .result-actions { flex-direction: column; align-items: center; }
+      .preview-actions { flex-direction: column; }
+      .btn-analyze { text-align: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="app-wrap">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-badge">
+        <i class="fas fa-magic"></i> AI-Powered Photo Analysis
+      </div>
+      <h1>PhotoScore AI</h1>
+      <p>Upload any photo and get a detailed score, expert critique, and actionable tips to elevate your photography skills.</p>
+    </header>
+
+    <!-- UPLOAD ZONE -->
+    <section class="upload-section">
+      <div class="drop-zone" id="drop-zone">
+        <div class="drop-icon">📸</div>
+        <h3>Drop your photo here</h3>
+        <p>Supports JPG, PNG, WEBP, GIF — max 20 MB</p>
+        <div class="upload-btns">
+          <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+            <i class="fas fa-folder-open"></i> Browse Files
+          </button>
+          <button class="btn btn-outline" onclick="openCamera()">
+            <i class="fas fa-camera"></i> Use Camera
+          </button>
+        </div>
+        <input type="file" id="file-input" accept="image/*" style="display:none" />
+      </div>
+    </section>
+
+    <!-- PREVIEW -->
+    <section id="preview-section">
+      <div class="preview-card">
+        <div class="preview-header">
+          <span><i class="fas fa-image" style="margin-right:8px;color:var(--accent3)"></i>Photo Ready</span>
+          <button class="btn btn-ghost" onclick="resetApp()"><i class="fas fa-times"></i> Remove</button>
+        </div>
+        <div class="preview-img-wrap">
+          <img id="preview-img" src="" alt="Preview" />
+        </div>
+        <div class="preview-actions">
+          <button class="btn btn-analyze" onclick="analyzePhoto()">
+            <i class="fas fa-brain"></i> Analyze & Score This Photo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOADING -->
+    <section id="loading-section">
+      <div class="loader-ring"></div>
+      <p style="font-size:1.1rem;font-weight:700;color:var(--accent3)">Analyzing your photo…</p>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-top:8px">Our AI is reviewing composition, lighting, color & more</p>
+      <div class="loader-steps">
+        <div class="loader-step" id="step1"><i class="fas fa-upload"></i> Uploading image to AI…</div>
+        <div class="loader-step" id="step2"><i class="fas fa-eye"></i> Analyzing composition…</div>
+        <div class="loader-step" id="step3"><i class="fas fa-sun"></i> Evaluating lighting & color…</div>
+        <div class="loader-step" id="step4"><i class="fas fa-star"></i> Generating score & feedback…</div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results-section">
+      <div class="results-header">
+        <h2>📊 Analysis Complete</h2>
+        <p>Here's a detailed breakdown of your photo</p>
+      </div>
+
+      <!-- Score Ring -->
+      <div class="score-ring-section">
+        <div class="score-ring-wrap">
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <circle class="ring-bg" cx="100" cy="100" r="90" />
+            <circle class="ring-fill" id="ring-fill" cx="100" cy="100" r="90" />
+          </svg>
+          <div class="ring-center">
+            <span class="ring-score" id="ring-score">0</span>
+            <span class="ring-label">/ 100</span>
+          </div>
+        </div>
+        <div class="ring-grade" id="ring-grade">—</div>
+        <div class="ring-level" id="ring-level">—</div>
+      </div>
+
+      <!-- Category Scores -->
+      <div class="categories-grid" id="categories-grid"></div>
+
+      <!-- Summary -->
+      <div class="summary-card">
+        <h3><i class="fas fa-clipboard-list"></i> Overall Assessment</h3>
+        <p id="summary-text">—</p>
+      </div>
+
+      <!-- Feedback Panels -->
+      <div class="feedback-grid">
+        <div class="feedback-panel strengths">
+          <div class="panel-title" style="color:var(--green)">
+            <i class="fas fa-check-circle"></i> Strengths
+          </div>
+          <div class="panel-items" id="strengths-list"></div>
+        </div>
+        <div class="feedback-panel improvements">
+          <div class="panel-title" style="color:var(--orange)">
+            <i class="fas fa-exclamation-triangle"></i> Areas to Improve
+          </div>
+          <div class="panel-items" id="improvements-list"></div>
+        </div>
+        <div class="feedback-panel tips">
+          <div class="panel-title" style="color:var(--blue)">
+            <i class="fas fa-lightbulb"></i> Pro Tips
+          </div>
+          <div class="panel-items" id="tips-list"></div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="result-actions">
+        <button class="btn btn-primary" onclick="resetApp()">
+          <i class="fas fa-redo"></i> Score Another Photo
+        </button>
+        <button class="btn btn-outline" onclick="scrollToTop()">
+          <i class="fas fa-arrow-up"></i> Back to Top
+        </button>
+      </div>
+    </section>
+
+  </div><!-- /app-wrap -->
+
+  <!-- CAMERA MODAL -->
+  <div class="modal-overlay" id="camera-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fas fa-camera" style="margin-right:8px;color:var(--accent3)"></i>Take a Photo</h3>
+        <button class="btn-close" onclick="closeCamera()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <video id="camera-video" autoplay playsinline muted></video>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="capturePhoto()">
+          <i class="fas fa-circle"></i> Capture
+        </button>
+        <button class="btn btn-outline" onclick="closeCamera()">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ERROR TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =============================================
+    // CONFIGURATION — OpenRouter API
+    // =============================================
+    const OPENROUTER_API_KEY = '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';
+    const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+    const MODEL = 'google/gemini-2.0-flash-001';
+
+    // =============================================
+    // STATE
+    // =============================================
+    let currentImageBase64 = null;
+    let currentImageMime   = 'image/jpeg';
+    let cameraStream       = null;
+
+    // =============================================
+    // FILE INPUT
+    // =============================================
+    const fileInput = document.getElementById('file-input');
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) handleFile(file);
+    });
+
+    // =============================================
+    // DRAG & DROP
+    // =============================================
+    const dropZone = document.getElementById('drop-zone');
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) handleFile(file);
+      else showToast('Please drop an image file (JPG, PNG, WEBP).');
+    });
+
+    dropZone.addEventListener('click', (e) => {
+      if (!e.target.closest('button')) fileInput.click();
+    });
+
+    // =============================================
+    // HANDLE FILE
+    // =============================================
+    function handleFile(file) {
+      if (file.size > 20 * 1024 * 1024) { showToast('File too large. Max size is 20 MB.'); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataURL = e.target.result;
+        currentImageBase64 = dataURL.split(',')[1];
+        currentImageMime   = file.type || 'image/jpeg';
+        showPreview(dataURL);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showPreview(src) {
+      document.getElementById('preview-img').src = src;
+      document.getElementById('preview-section').style.display = 'block';
+      document.getElementById('results-section').style.display = 'none';
+      document.getElementById('loading-section').style.display = 'none';
+      document.getElementById('preview-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =============================================
+    // CAMERA
+    // =============================================
+    async function openCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        document.getElementById('camera-video').srcObject = cameraStream;
+        document.getElementById('camera-modal').classList.add('open');
+      } catch (err) {
+        showToast('Camera access denied or not available. Please use "Browse Files" instead.');
+      }
+    }
+
+    function closeCamera() {
+      if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+      document.getElementById('camera-modal').classList.remove('open');
+    }
+
+    function capturePhoto() {
+      const video  = document.getElementById('camera-video');
+      const canvas = document.createElement('canvas');
+      canvas.width  = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const dataURL = canvas.toDataURL('image/jpeg', 0.92);
+      currentImageBase64 = dataURL.split(',')[1];
+      currentImageMime   = 'image/jpeg';
+      closeCamera();
+      showPreview(dataURL);
+    }
+
+    // =============================================
+    // ANALYZE PHOTO — OpenRouter API
+    // =============================================
+    async function analyzePhoto() {
+      if (!currentImageBase64) { showToast('No image loaded.'); return; }
+
+      // Show loading
+      document.getElementById('preview-section').style.display = 'none';
+      document.getElementById('loading-section').style.display = 'block';
+      document.getElementById('results-section').style.display = 'none';
+      animateLoaderSteps();
+
+      const prompt = `You are an expert photography critic and educator with 20+ years of experience. Analyze the provided photograph and return a detailed JSON response ONLY (no markdown, no explanation, just valid JSON).
+
+Evaluate these 5 categories on a scale of 0–20:
+1. Composition (rule of thirds, framing, leading lines, balance, subject placement)
+2. Lighting (quality, direction, shadows, highlights, overall exposure)
+3. Focus & Sharpness (subject sharpness, depth of field, motion blur)
+4. Color & Exposure (white balance, saturation, contrast, tonal range)
+5. Creativity & Impact (originality, storytelling, emotional resonance, visual interest)
+
+Return exactly this JSON structure:
+{
+  "overall_score": <integer 0-100>,
+  "grade": "<A+|A|A-|B+|B|B-|C+|C|C-|D|F>",
+  "photographer_level": "<Beginner|Amateur|Intermediate|Advanced|Professional>",
+  "summary": "<2-3 sentence overall assessment of the photo>",
+  "categories": {
+    "composition":   { "score": <0-20>, "comment": "<specific feedback>" },
+    "lighting":      { "score": <0-20>, "comment": "<specific feedback>" },
+    "focus":         { "score": <0-20>, "comment": "<specific feedback>" },
+    "color":         { "score": <0-20>, "comment": "<specific feedback>" },
+    "creativity":    { "score": <0-20>, "comment": "<specific feedback>" }
+  },
+  "strengths": [
+    "<specific strength 1>",
+    "<specific strength 2>",
+    "<specific strength 3>"
+  ],
+  "improvements": [
+    "<specific improvement 1>",
+    "<specific improvement 2>",
+    "<specific improvement 3>"
+  ],
+  "pro_tips": [
+    "<actionable pro tip 1>",
+    "<actionable pro tip 2>"
+  ]
+}`;
+
+      try {
+        const response = await fetch(OPENROUTER_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Authorization':  `Bearer ${OPENROUTER_API_KEY}`,
+            'Content-Type':   'application/json',
+            'HTTP-Referer':   'https://photoscore.ai',
+            'X-Title':        'PhotoScore AI'
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: prompt },
+                  {
+                    type: 'image_url',
+                    image_url: {
+                      url: `data:${currentImageMime};base64,${currentImageBase64}`
+                    }
+                  }
+                ]
+              }
+            ]
+          })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.error?.message || `API error: ${response.status} ${response.statusText}`);
+        }
+
+        const data     = await response.json();
+        const rawText  = data.choices?.[0]?.message?.content;
+
+        if (!rawText) throw new Error('No response from AI model.');
+
+        // Extract JSON from response
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Could not parse AI response as JSON.');
+
+        const result = JSON.parse(jsonMatch[0]);
+        renderResults(result);
+
+      } catch (err) {
+        document.getElementById('loading-section').style.display = 'none';
+        document.getElementById('preview-section').style.display = 'block';
+        showToast('Error: ' + (err.message || 'Something went wrong. Please try again.'));
+        console.error('PhotoScore Error:', err);
+      }
+    }
+
+    // =============================================
+    // LOADER ANIMATION
+    // =============================================
+    function animateLoaderSteps() {
+      const steps = ['step1','step2','step3','step4'];
+      steps.forEach(id => document.getElementById(id).classList.remove('active'));
+      steps.forEach((id, i) => {
+        setTimeout(() => document.getElementById(id).classList.add('active'), i * 900 + 300);
+      });
+    }
+
+    // =============================================
+    // RENDER RESULTS
+    // =============================================
+    function renderResults(data) {
+      document.getElementById('loading-section').style.display = 'none';
+      document.getElementById('results-section').style.display = 'block';
+
+      const score = Math.max(0, Math.min(100, parseInt(data.overall_score) || 0));
+      const color = getScoreColor(score);
+
+      // Score ring
+      const ringFill = document.getElementById('ring-fill');
+      ringFill.style.stroke = color;
+      const circumference = 2 * Math.PI * 90; // 565.49
+      setTimeout(() => {
+        const offset = circumference * (1 - score / 100);
+        ringFill.style.strokeDashoffset = offset;
+      }, 300);
+
+      // Counter animation
+      animateCounter('ring-score', 0, score, 1500);
+
+      // Grade & level
+      const gradeEl = document.getElementById('ring-grade');
+      gradeEl.textContent = data.grade || '—';
+      gradeEl.style.color = color;
+
+      document.getElementById('ring-level').textContent = data.photographer_level || '—';
+
+      // Summary
+      document.getElementById('summary-text').textContent = data.summary || '—';
+
+      // Categories
+      const cats = [
+        { key: 'composition', label: 'Composition',      icon: '🎨', sub: 'Framing & Balance',    bg: 'rgba(124,58,237,0.2)' },
+        { key: 'lighting',    label: 'Lighting',         icon: '💡', sub: 'Exposure & Shadows',   bg: 'rgba(251,191,36,0.15)' },
+        { key: 'focus',       label: 'Focus & Sharpness',icon: '🔍', sub: 'Depth of Field',       bg: 'rgba(59,130,246,0.15)' },
+        { key: 'color',       label: 'Color & Exposure', icon: '🌈', sub: 'White Balance & Tone', bg: 'rgba(34,197,94,0.15)' },
+        { key: 'creativity',  label: 'Creativity',       icon: '✨', sub: 'Impact & Storytelling', bg: 'rgba(249,115,22,0.15)' },
+      ];
+
+      const grid = document.getElementById('categories-grid');
+      grid.innerHTML = '';
+      cats.forEach((cat, idx) => {
+        const catData = data.categories?.[cat.key] || {};
+        const catScore = Math.max(0, Math.min(20, parseInt(catData.score) || 0));
+        const catPct   = (catScore / 20) * 100;
+        const catColor = getScoreColor(catPct);
+
+        const card = document.createElement('div');
+        card.className = 'cat-card';
+        card.style.animationDelay = `${0.4 + idx * 0.1}s`;
+        card.innerHTML = `
+          <div class="cat-header">
+            <div class="cat-title">
+              <div class="cat-icon" style="background:${cat.bg}">${cat.icon}</div>
+              <div>
+                <div class="cat-name">${cat.label}</div>
+                <div class="cat-sub">${cat.sub}</div>
+              </div>
+            </div>
+            <div class="cat-score-badge" style="color:${catColor}">
+              <span class="cat-count" data-target="${catScore}">0</span><span style="font-size:0.75rem;color:var(--text-muted)">/20</span>
+            </div>
+          </div>
+          <div class="progress-track" style="margin-bottom:12px">
+            <div class="progress-fill" style="background:${catColor}" data-width="${catPct}%"></div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.6">${catData.comment || '—'}</p>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Animate progress bars & counters
+      setTimeout(() => {
+        grid.querySelectorAll('.progress-fill').forEach(el => {
+          el.style.width = el.getAttribute('data-width');
+        });
+        grid.querySelectorAll('.cat-count').forEach(el => {
+          animateCounter(el, 0, parseInt(el.getAttribute('data-target')) || 0, 1200);
+        });
+      }, 500);
+
+      // Strengths
+      renderPanelItems('strengths-list', data.strengths || [], 'var(--green)', '✓');
+      // Improvements
+      renderPanelItems('improvements-list', data.improvements || [], 'var(--orange)', '!');
+      // Tips
+      renderPanelItems('tips-list', data.pro_tips || [], 'var(--blue)', '→');
+
+      document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderPanelItems(containerId, items, color, symbol) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = '<div class="panel-item" style="color:var(--text-muted)">No data available.</div>';
+        return;
+      }
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'panel-item';
+        div.innerHTML = `
+          <div class="panel-item-dot" style="background:${color}22;color:${color}">${symbol}</div>
+          <span>${item}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // =============================================
+    // UTILITIES
+    // =============================================
+    function getScoreColor(pct) {
+      if (pct >= 90) return '#fbbf24'; // gold
+      if (pct >= 75) return '#22c55e'; // green
+      if (pct >= 60) return '#3b82f6'; // blue
+      if (pct >= 40) return '#f97316'; // orange
+      return '#ef4444';               // red
+    }
+
+    function animateCounter(elOrId, from, to, duration) {
+      const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+      if (!el) return;
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(from + (to - from) * ease);
+        if (t < 1) requestAnimationFrame(step);
+        else el.textContent = to;
+      }
+      requestAnimationFrame(step);
+    }
+
+    function resetApp() {
+      currentImageBase64 = null;
+      currentImageMime   = 'image/jpeg';
+      document.getElementById('preview-section').style.display = 'none';
+      document.getElementById('loading-section').style.display = 'none';
+      document.getElementById('results-section').style.display = 'none';
+      document.getElementById('preview-img').src = '';
+      fileInput.value = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 4500);
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('camera-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeCamera();
+    });
+  </script>
+</body>
+</html>
